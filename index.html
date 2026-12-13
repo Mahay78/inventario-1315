@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#10b981">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -184,7 +184,7 @@
             transition: border-color .15s, box-shadow .15s;
         }
         .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
-        .search input { flex: 1; height: 100%; border: 0; background: transparent; outline: 0; color: var(--text); font-size: 15px; }
+        .search input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; outline: 0; color: var(--text); font-size: 15px; }
         .search input::placeholder { color: var(--text-faint); }
         .search__clear { border: 0; background: transparent; color: var(--text-faint); font-size: 16px; cursor: pointer; padding: 0 6px; line-height: 1; border-radius: 8px; }
         .search__clear:hover { color: var(--danger); }
@@ -313,6 +313,10 @@
         .mini:active { transform: scale(.92); }
 
         /* Tabla */
+        .table-view { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; border-radius: var(--radius-lg); }
+        .table-hint { display: none; margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--text-faint); }
+        body.view-table .table-hint { display: block; }
+        @media (min-width: 1024px) { body.view-table .table-hint { display: none; } }
         table.inv { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); overflow: hidden; }
         table.inv th { background: var(--surface-2); color: var(--text-faint); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border-soft); }
         table.inv td { padding: 10px; border-bottom: 1px solid var(--border-soft); color: var(--text); }
@@ -367,7 +371,7 @@
         .sheet {
             background: var(--surface); border: 1px solid var(--border);
             border-radius: var(--radius-lg); width: 100%; max-width: 520px;
-            max-height: 88vh; overflow-y: auto; padding: 20px; box-shadow: var(--shadow);
+            max-height: 88vh; max-height: 88dvh; overflow-y: auto; padding: 20px; box-shadow: var(--shadow);
             animation: popIn .2s ease;
         }
         @keyframes popIn { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -533,15 +537,99 @@
             --shadow-soft:   0 4px 14px rgba(0, 0, 0, .35);
         }
 
+        /* ============================================================
+           ADAPTACIÓN MÓVIL
+           ============================================================ */
+        @media (max-width: 1023px) {
+            /* La barra inferior ya hace de navegación: ocultamos la superior duplicada */
+            .tabbar { display: none; }
+            /* El chat está en la cabecera; el botón flotante tapaba botones y contenido */
+            .floating-chat-btn { display: none; }
+            /* La tabla se desplaza dentro de su contenedor, no toda la página */
+            table.inv { min-width: 700px; }
+        }
+
         @media (max-width: 639px) {
+            body { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+            /* Cabecera compacta: título legible, unidad sin solaparse y sin desbordes */
+            .topbar { gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
+            .topbar__brand { gap: 9px; }
+            .topbar__logo { width: 38px; height: 38px; flex: 0 0 38px; font-size: 18px; border-radius: 11px; }
+            .topbar__title { font-size: 15px; }
+            .topbar__sub { font-size: 11.5px; gap: 4px; flex-wrap: wrap; }
+            .unit-badge-btn { max-width: 100%; }
+            .topbar__actions { gap: 6px; }
+            .topbar__actions .icon-btn { width: 40px; height: 40px; border-radius: 11px; }
+            /* Ayuda y Descargar ya están disponibles en «Guía» y «Ajustes» */
+            .topbar__actions .icon-btn--secondary { display: none; }
+
+            .wrap { padding: 14px 12px 0; }
+
+            /* Portada y botones a ancho completo, sin cortes */
             .hero { flex-direction: column; align-items: stretch; gap: 10px; }
             .hero > div:last-child { display: flex; width: 100%; gap: 8px; flex-wrap: wrap; }
             .hero > div:last-child button { flex: 1 1 140px; justify-content: center; }
+
             .meta { grid-template-columns: 1fr; }
             .kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
-            .sheet { border-radius: 20px 20px 0 0; max-height: 90vh; }
-            .overlay { align-items: flex-end; padding: 0; }
+            .kpi { padding: 12px 12px 10px; }
+            .kpi__value { font-size: 26px; }
+
+            /* Filtros: se muestran todos en varias filas en vez de quedar cortados */
+            .chipbar { flex-wrap: wrap; overflow: visible; gap: 7px; padding: 2px 0 10px; }
+            .chip { height: 36px; padding: 0 12px; font-size: 12.5px; }
+
+            /* El selector de orden no debe ensanchar la página en móviles estrechos */
+            .sortrow { width: 100%; max-width: 100%; }
+            .sortrow select { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+
+            /* Alta rápida del pedido mensual: cantidad y botón a media anchura */
+            .mo-add input[name="qty"] { flex: 1 1 100px !important; }
+            .mo-add button[type="submit"] { flex: 1 1 130px !important; }
+
+            .panel { padding: 14px; }
+            .panel__title { flex-wrap: wrap; row-gap: 8px; font-size: 14.5px; }
+            .panel__title .badge { white-space: nowrap; }
+
+            /* Herramientas del pedido mensual en una fila ordenada */
+            .mo-tools { margin-left: 0 !important; width: 100%; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px !important; }
+            .mo-tools .btn { height: 36px !important; padding: 0 6px !important; font-size: 12px !important; white-space: nowrap; }
+            .mo-stats { grid-column: 1 / -1; justify-self: start; }
+
+            /* Modales tipo hoja inferior, con altura real y área segura */
+            .overlay { align-items: flex-end; padding: 0; height: 100dvh; }
+            .sheet {
+                border-radius: 20px 20px 0 0;
+                max-height: 92dvh;
+                padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+            }
+            .sheet__actions {
+                position: sticky; bottom: 0; z-index: 1;
+                background: var(--surface);
+                margin-top: 12px; padding: 10px 0 2px;
+                border-top: 1px solid var(--border-soft);
+            }
+            .form-row { grid-template-columns: 1fr 1fr; }
+
+            /* Evita el zoom automático de iOS al enfocar un campo */
+            input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+            select, textarea { font-size: 16px !important; }
+
+            /* Barra inferior: 5 accesos sin apretarse */
+            .dockbar { padding: 5px 4px calc(5px + env(safe-area-inset-bottom)); }
+            .dockbar__btn { flex: 1 1 0; min-width: 0; padding: 6px 4px; font-size: 10.5px; }
+            .dockbar__btn .ic { font-size: 19px; }
+
+            .toast-container { bottom: calc(84px + env(safe-area-inset-bottom)); max-width: calc(100% - 24px); }
         }
+
+        @media (max-width: 359px) {
+            /* En pantallas muy estrechas priorizamos el título: el logo es decorativo */
+            .topbar__logo { display: none; }
+            .topbar__title { font-size: 13.5px; }
+        }
+
         @media (min-width: 640px) {
             .kpis { grid-template-columns: repeat(4, 1fr); }
             .meta { grid-template-columns: repeat(3, 1fr); }
@@ -552,9 +640,9 @@
             .cards-view { display: none; }
         }
         @media print {
-            .topbar, .dockbar, .search, .chipbar, .sortrow, .actions, .hero, .notice, .meta, .viewtoggle, .tabbar, .overlay, .toast-container { display: none !important; }
+            .topbar, .dockbar, .search, .chipbar, .sortrow, .actions, .hero, .notice, .meta, .viewtoggle, .tabbar, .overlay, .toast-container, .table-hint { display: none !important; }
             body { background: #fff; }
-            .table-view { display: block !important; box-shadow: none; border: none; }
+            .table-view { display: block !important; overflow: visible; box-shadow: none; border: none; }
             .cards-view { display: none !important; }
         }
     </style>
@@ -585,8 +673,8 @@
                 <span id="p2p-icon-symbol">📡</span>
                 <span class="p2p-status-dot p2p-status-dot--off" id="p2p-status-dot"></span>
             </button>
-            <button class="icon-btn" title="¿Cómo funciona? (Guía y Ayuda)" onclick="openHelpModal()">❓</button>
-            <button class="icon-btn icon-btn--accent" title="Descargar app con tus datos" onclick="downloadApp()">📲</button>
+            <button class="icon-btn icon-btn--secondary" title="¿Cómo funciona? (Guía y Ayuda)" onclick="openHelpModal()">❓</button>
+            <button class="icon-btn icon-btn--secondary icon-btn--accent" title="Descargar app con tus datos" onclick="downloadApp()">📲</button>
         </div>
     </header>
 
@@ -667,7 +755,7 @@
             <!-- Filtros Chips -->
             <nav class="chipbar" id="chips">
                 <button class="chip is-active" data-f="all">Todos <span class="chip__count" id="c-all">0</span></button>
-                <button class="chip chip--need" data-f="need" style="border:1.5px solid var(--primary);font-weight:800;">🛒 Faltantes / A pedir <span class="chip__count" id="c-need">0</span></button>
+                <button class="chip chip--need" data-f="need" title="Materiales que faltan por pedir" style="border:1.5px solid var(--primary);font-weight:800;">🛒 Faltantes <span class="chip__count" id="c-need">0</span></button>
                 <button class="chip" data-f="expired">⛔ Caducados <span class="chip__count" id="c-expired">0</span></button>
                 <button class="chip" data-f="soon">⚠️ Próximos ≤30d <span class="chip__count" id="c-soon">0</span></button>
                 <button class="chip" data-f="low">🟦 Stock bajo <span class="chip__count" id="c-low">0</span></button>
@@ -697,6 +785,8 @@
             <!-- Vista tarjetas (móvil) -->
             <div class="cards-view" id="cards"></div>
 
+            <p class="table-hint">↔ Desliza la tabla para ver todas las columnas</p>
+
             <!-- Vista tabla (escritorio) -->
             <section class="table-view" id="table-wrap">
                 <table class="inv">
@@ -717,7 +807,7 @@
 
             <!-- Botón añadir material -->
             <div style="margin:20px 0 10px; text-align:center;">
-                <button type="button" class="btn btn--primary" style="height:48px;max-width:280px;margin:0 auto;box-shadow:var(--shadow-soft);" onclick="showAddModal()">
+                <button type="button" class="btn btn--primary" style="height:48px;padding:0 18px;max-width:280px;margin:0 auto;box-shadow:var(--shadow-soft);" onclick="showAddModal()">
                     ➕ Añadir Material al Armario
                 </button>
             </div>
@@ -753,11 +843,11 @@
             <section class="panel" id="panel-pedido-mensual" style="margin-bottom:18px;">
                 <div class="panel__title" style="flex-wrap:wrap; gap:10px;">
                     <span style="display:flex;align-items:center;gap:6px;"><span class="spark">📅</span> 2. Pedido Mensual Independiente</span>
-                    <div style="margin-left:auto; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                        <span class="badge" style="background:var(--accent-dim);color:var(--accent);font-weight:700;padding:4px 8px;border-radius:8px;" id="mo-stats">0 insumos · 0 uds</span>
-                        <button type="button" class="btn btn--ghost" style="height:32px;padding:0 10px;font-size:12px;font-weight:700;" onclick="saveMonthlyTemplate()" title="Guardar lista actual como plantilla habitual">💾 Guardar Plantilla</button>
-                        <button type="button" class="btn btn--ghost" style="height:32px;padding:0 10px;font-size:12px;font-weight:700;" onclick="loadMonthlyTemplate()" title="Cargar plantilla habitual de insumos mensuales">📋 Cargar Plantilla</button>
-                        <button type="button" class="btn btn--ghost" style="height:32px;padding:0 10px;font-size:12px;font-weight:700;" onclick="clearMonthlyOrder()" title="Limpiar lista">🔄 Limpiar</button>
+                    <div class="mo-tools" style="margin-left:auto; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                        <span class="badge mo-stats" style="background:var(--accent-dim);color:var(--accent);font-weight:700;padding:4px 8px;border-radius:8px;" id="mo-stats">0 insumos · 0 uds</span>
+                        <button type="button" class="btn btn--ghost" style="height:32px;padding:0 10px;font-size:12px;font-weight:700;" onclick="saveMonthlyTemplate()" title="Guardar la lista actual como plantilla habitual">💾 Guardar</button>
+                        <button type="button" class="btn btn--ghost" style="height:32px;padding:0 10px;font-size:12px;font-weight:700;" onclick="loadMonthlyTemplate()" title="Cargar la plantilla habitual de insumos mensuales">📋 Cargar</button>
+                        <button type="button" class="btn btn--ghost" style="height:32px;padding:0 10px;font-size:12px;font-weight:700;" onclick="clearMonthlyOrder()" title="Limpiar la lista del pedido mensual">🔄 Limpiar</button>
                     </div>
                 </div>
 
@@ -1045,7 +1135,7 @@
 
     <!-- MODAL GUÍA DE USO Y LEYENDA -->
     <div class="overlay" id="help-overlay">
-        <div class="sheet" style="max-width:620px;max-height:88vh;display:flex;flex-direction:column;">
+        <div class="sheet" style="max-width:620px;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;">
             <div class="sheet__head" style="flex:0 0 auto;">
                 <div class="sheet__title">📖 Guía & Leyenda · Control de Armario Pro</div>
                 <button class="sheet__close" onclick="closeHelpModal()">✕</button>
@@ -1238,7 +1328,7 @@
 
     <!-- MODAL CHAT DE DOTACIÓN EN VIVO -->
     <div class="overlay" id="chat-modal">
-        <div class="sheet" style="max-width:520px;height:84vh;display:flex;flex-direction:column;padding:0;overflow:hidden;">
+        <div class="sheet" style="max-width:520px;height:84vh;height:84dvh;display:flex;flex-direction:column;padding:0;overflow:hidden;">
             <div class="sheet__head" style="padding:12px 16px;border-bottom:1px solid var(--border-soft);margin-bottom:0;background:var(--surface-2);">
                 <div style="display:flex;align-items:center;gap:10px;">
                     <div style="font-size:22px;">💬</div>
@@ -1454,21 +1544,38 @@ MATERIAL,,LO QUE TENGO QUE TENER,,CUANTO TENGO,,LO QUE PIDO,,CADUCIDAD`;
 
         function loadData() {
             const lastActiveUnit = localStorage.getItem('active_unit_name');
-            appData = parseCSV(csvData);
+            const seed = parseCSV(csvData);
+            const seedUnit = seed.metadata.unidad;
+            const seedFlag = 'seedDataApplied_' + seedUnit + '_' + (seed.metadata.version || '0');
+            appData = seed;
             if (lastActiveUnit) {
                 appData.metadata.unidad = lastActiveUnit;
+                // Los datos incrustados pertenecen solo a su unidad: no invadir otras ambulancias
+                if (lastActiveUnit !== seedUnit) {
+                    appData.inventory = [];
+                    appData.metadata.fecha = '';
+                    appData.metadata.nombre = '';
+                }
             }
             const saved = localStorage.getItem(getStorageKey()) || localStorage.getItem('inventoryData_1315');
             if (saved) {
                 try {
                     const p = JSON.parse(saved);
                     if (p && p.inventory && Array.isArray(p.inventory)) {
-                        appData.metadata = Object.assign(appData.metadata, p.metadata || {});
-                        if (lastActiveUnit) appData.metadata.unidad = lastActiveUnit;
-                        appData.inventory = p.inventory;
-                        if (Array.isArray(p.monthlyOrders)) appData.monthlyOrders = p.monthlyOrders;
+                        // Si la copia guardada está vacía pero la app trae datos incrustados
+                        // para esta unidad, mostramos los datos incrustados una sola vez.
+                        const keepSeed = appData.inventory.length > 0 && p.inventory.length === 0 && !localStorage.getItem(seedFlag);
+                        if (!keepSeed) {
+                            appData.metadata = Object.assign(appData.metadata, p.metadata || {});
+                            if (lastActiveUnit) appData.metadata.unidad = lastActiveUnit;
+                            appData.inventory = p.inventory;
+                            if (Array.isArray(p.monthlyOrders)) appData.monthlyOrders = p.monthlyOrders;
+                        }
                     }
                 } catch(e) {}
+            }
+            if (appData.inventory.length > 0 && appData.metadata.unidad === seedUnit) {
+                localStorage.setItem(seedFlag, '1');
             }
             saveData();
         }
@@ -1616,11 +1723,16 @@ MATERIAL,,LO QUE TENGO QUE TENER,,CUANTO TENGO,,LO QUE PIDO,,CADUCIDAD`;
                     console.warn("Error cargando unidad:", e);
                 }
             } else {
-                // Si no existía, inicializar con plantilla base limpia
+                // Si no existía, inicializar con la plantilla base de esa unidad
                 const base = parseCSV(csvData);
+                const seedUnit = base.metadata.unidad;
                 base.metadata.unidad = newUnit;
-                base.metadata.fecha = appData.metadata.fecha || '';
-                base.metadata.nombre = appData.metadata.nombre || '';
+                if (newUnit !== seedUnit) {
+                    // La plantilla incrustada solo pertenece a su unidad: no clonarla en otras
+                    base.inventory = [];
+                    base.metadata.fecha = '';
+                    base.metadata.nombre = '';
+                }
                 appData = base;
             }
 
