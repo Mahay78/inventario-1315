@@ -1,5 +1,5 @@
 // Service Worker para Control de Armario Pro
-const CACHE_NAME = 'armario-pro-v15';
+const CACHE_NAME = 'armario-pro-v16';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
